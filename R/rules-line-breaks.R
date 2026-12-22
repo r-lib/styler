@@ -253,10 +253,21 @@ set_line_break_around_inner_curly_curly <- function(pd) {
   pd
 }
 
-# if ) follows on }, don't break line
+# if ) follows on }, don't break line unless it is not a curly expression
+# and there is already a line break after (
 remove_line_break_before_round_closing_after_curly <- function(pd) {
   round_after_curly <- pd$token == "')'" & (pd$token_before == "'}'")
-  pd$lag_newlines[round_after_curly] <- 0L
+  if (!any(round_after_curly)) {
+    return(pd)
+  }
+  idx_open <- which(pd$token == "'('")[1L]
+  idx_close <- which(round_after_curly)[1L]
+  is_curly_before_close <- idx_close > 1L && is_curly_expr(pd$child[[idx_close - 1L]])
+  has_line_break_after_open <- !is.na(idx_open) &&
+    any(pd$lag_newlines[seq2(idx_open + 1L, idx_close - 1L)] > 0L)
+  if (is_curly_before_close || !has_line_break_after_open) {
+    pd$lag_newlines[round_after_curly] <- 0L
+  }
   pd
 }
 

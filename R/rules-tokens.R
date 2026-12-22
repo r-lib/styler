@@ -74,11 +74,12 @@ wrap_if_else_while_for_function_multi_line_in_curly <- function(pd, indent_by = 
   }
 
   if (length(key_token) > 0L) {
-    pd <- pd %>%
-      wrap_multiline_curly(indent_by,
-        key_token = key_token,
-        space_after = as.integer(contains_else_expr(pd))
-      )
+    pd <- wrap_multiline_curly(
+      pd,
+      indent_by,
+      key_token = key_token,
+      space_after = as.integer(contains_else_expr(pd))
+    )
   }
   if (is_conditional_expr(pd)) {
     pd <- wrap_else_multiline_curly(pd, indent_by, space_after = 0L)
