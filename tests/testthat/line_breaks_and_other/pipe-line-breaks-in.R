@@ -154,3 +154,17 @@ data %>%
   {
     cor(.$col1, .$col2, use = "complete.obs")
   }
+
+# closing ) stays on new line after } in parenthesized pipe if ( is followed by line break
+(
+1:4 %>% {
+  (
+    . + 1
+  )
+}
+)
+
+(1:4 %>% {
+  . + 1
+}
+)
